@@ -101,3 +101,47 @@ class ContractDetailResponse(ContractListItem):
     financial_terms: dict[str, Any]
     trap_edges: list[TrapEdgeResponse]
     clauses: list[ClauseResponse]
+
+
+# --- Brick 3: Deterministic Financial What-If Simulator ---
+
+
+class WhatIfSimulationRequest(BaseModel):
+    exit_at_month: int = Field(default=6, ge=1, le=120)
+    late_payment_days: int = Field(default=0, ge=0, le=365)
+    missed_renewal_window: bool = False
+    unannounced_exit: bool = False
+
+
+class CustomSimulationPreviewRequest(WhatIfSimulationRequest):
+    monthly_amount_eur: float = Field(default=650.0, gt=0)
+    contract_months: int = Field(default=12, ge=1, le=120)
+    deposit_eur: float = Field(default=1300.0, ge=0)
+    early_exit_penalty_eur: float = Field(default=1950.0, ge=0)
+    daily_late_penalty_pct: float = Field(default=2.5, ge=0, le=100)
+    risk_categories: list[str] = Field(
+        default_factory=lambda: ["deposit_forfeiture", "unilateral_termination", "excessive_penalty"]
+    )
+    contract_type: str = "rental"
+
+
+class SimulationBreakdownItem(BaseModel):
+    label: str
+    current_eur: float
+    fair_eur: float
+    explanation: str
+
+
+class TimelineCurvePoint(BaseModel):
+    month: int
+    current_loss_eur: float
+    fair_loss_eur: float
+
+
+class WhatIfSimulationResponse(BaseModel):
+    inputs: dict[str, Any]
+    current_extra_loss_eur: float
+    fair_extra_loss_eur: float
+    money_saved_by_renegotiating_eur: float
+    breakdown: list[SimulationBreakdownItem]
+    timeline_curve: list[TimelineCurvePoint]
