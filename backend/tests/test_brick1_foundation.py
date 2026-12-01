@@ -1,32 +1,9 @@
 """Automated tests for LEGO Brick 1: Database models, Health check, Bcrypt & JWT Auth."""
 from __future__ import annotations
 
-import os
-from pathlib import Path
-
-import pytest
 from fastapi.testclient import TestClient
 
-# Point tests at an isolated temporary SQLite database before importing the app
-TEST_DB_PATH = Path(__file__).resolve().parent / "test_brick1.db"
-os.environ["DATABASE_URL"] = f"sqlite:///{TEST_DB_PATH.as_posix()}"
-
-from app.database import Base, engine  # noqa: E402
-from app.main import app  # noqa: E402
-
-
-@pytest.fixture(autouse=True)
-def reset_database():
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    yield
-    Base.metadata.drop_all(bind=engine)
-
-
-def teardown_module():
-    engine.dispose()
-    if TEST_DB_PATH.exists():
-        TEST_DB_PATH.unlink()
+from app.main import app
 
 
 def test_health_endpoint():
