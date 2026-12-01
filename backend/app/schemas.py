@@ -198,3 +198,42 @@ class CompareVersionsResponse(BaseModel):
     extra_financial_exposure_eur: float
     verdict: str
     changes: list[ClauseDiffItem]
+
+
+# --- Brick 5: AI-vs-AI Negotiation Arena & Fair Contract Exporter ---
+
+
+class NegotiateClauseRequest(BaseModel):
+    preferred_tone: str = Field(default="balanced", pattern="^(diplomatic|balanced|firm)$")
+
+
+class NegotiationStrategyOption(BaseModel):
+    id: str
+    label: str
+    acceptance_probability_pct: int
+    protection_score_pct: int
+    summary: str
+    proposed_clause_text: str
+
+
+class DialogueTurn(BaseModel):
+    round: int
+    speaker: str
+    speaker_label: str
+    message: str
+
+
+class NegotiateClauseResponse(BaseModel):
+    clause_code: str
+    selected_strategy: str
+    recommended_strategy: str
+    strategies: list[NegotiationStrategyOption]
+    dialogue: list[DialogueTurn]
+    ready_to_send_message: str
+
+
+class ExportFairContractResponse(BaseModel):
+    title: str
+    repaired_clauses_count: int
+    eliminated_exposure_eur: float
+    fair_contract_text: str
