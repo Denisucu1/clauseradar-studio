@@ -11,9 +11,10 @@ EMBEDDING_DIM = 64
 
 
 def compute_text_embedding(text: str) -> list[float]:
-    """Turn text into a normalized 64-number semantic fingerprint (cosine-searchable)."""
+    """Turn text into a normalized 64-number semantic fingerprint (diacritic-agnostic, cosine-searchable)."""
     vec = [0.0] * EMBEDDING_DIM
-    tokens = re.findall(r"[a-zăâîșț0-9]{3,}", text.lower())
+    normalized = text.translate(str.maketrans("ăâîșțĂÂÎȘȚşţ", "aaistAAISTst")).lower()
+    tokens = re.findall(r"[a-z0-9]{3,}", normalized)
     if not tokens:
         return vec
 

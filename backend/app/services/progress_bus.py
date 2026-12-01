@@ -3,21 +3,27 @@ from __future__ import annotations
 
 from collections import defaultdict
 import json
+import time
 from typing import Any
 
 from app.config import settings
 
 _MEMORY_EVENTS: dict[int, list[dict[str, Any]]] = defaultdict(list)
+_REDIS_UNAVAILABLE_UNTIL: float = 0.0
 
 
 def _get_redis_client():
+    global _REDIS_UNAVAILABLE_UNTIL
+    if time.monotonic() < _REDIS_UNAVAILABLE_UNTIL:
+        return None
     try:
         import redis
 
-        client = redis.from_url(settings.redis_url, socket_connect_timeout=0.25, socket_timeout=0.25)
+        client = redis.from_url(settings.redis_url, socket_connect_timeout=0.15, socket_timeout=0.15)
         client.ping()
         return client
     except Exception:
+        _REDIS_UNAVAILABLE_UNTIL = time.monotonic() + 30.0
         return None
 
 

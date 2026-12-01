@@ -145,3 +145,56 @@ class WhatIfSimulationResponse(BaseModel):
     money_saved_by_renegotiating_eur: float
     breakdown: list[SimulationBreakdownItem]
     timeline_curve: list[TimelineCurvePoint]
+
+
+# --- Brick 4: Grounded RAG Q&A & Semantic v1/v2 Diff ---
+
+
+class AskContractRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+
+
+class CitationItem(BaseModel):
+    clause_id: int
+    clause_code: str
+    title: str
+    page_number: int
+    risk_level: str
+    relevance_score: float
+    exact_quote: str
+
+
+class AskContractResponse(BaseModel):
+    answer: str
+    grounded: bool
+    provider: str
+    citations: list[CitationItem]
+
+
+class CompareVersionsRequest(BaseModel):
+    use_demo_pair: bool = False
+    version_a_text: str | None = None
+    version_b_text: str | None = None
+
+
+class ClauseDiffItem(BaseModel):
+    clause_code: str
+    title: str
+    change_type: str
+    impact: str
+    old_risk: str
+    new_risk: str
+    old_text: str
+    new_text: str
+    removed_words: list[str]
+    added_words: list[str]
+    explanation: str
+
+
+class CompareVersionsResponse(BaseModel):
+    safety_score_v1: int
+    safety_score_v2: int
+    sneaky_traps_count: int
+    extra_financial_exposure_eur: float
+    verdict: str
+    changes: list[ClauseDiffItem]
