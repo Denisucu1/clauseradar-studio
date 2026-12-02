@@ -29,5 +29,30 @@ services:
       timeout: 3s
       retries: 5
 
+  backend:
+    build: ./backend
+    container_name: clauseradar-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://clauseradar:clauseradar_dev@postgres:5432/clauseradar
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: change-me-in-production-super-secret-32-chars-minimum
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    container_name: clauseradar-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
 volumes:
   clauseradar_pgdata:
